@@ -1,0 +1,106 @@
+scGPT 0.2.2 without torchtext: gene_tokenizer.py imports Vocab from the added _vocab_compat.py.
+--- a/scgpt/tokenizer/gene_tokenizer.py
++++ b/scgpt/tokenizer/gene_tokenizer.py
+@@ -8,8 +8,8 @@
+ import numpy as np
+ import pandas as pd
+ import torch
+-import torchtext.vocab as torch_vocab
+-from torchtext.vocab import Vocab
++from scgpt._vocab_compat import torch_vocab_module as torch_vocab
++from scgpt._vocab_compat import Vocab
+ 
+ # from transformers.tokenization_utils import PreTrainedTokenizer
+ # from transformers import AutoTokenizer, BertTokenizer
+--- /dev/null
++++ b/scgpt/_vocab_compat.py
+@@ -0,0 +1,89 @@
++"""
++Standalone Vocab implementation replacing torchtext.vocab for scgpt compatibility.
++
++torchtext was deprecated in PyTorch >= 2.4. scgpt only uses Vocab and vocab() from
++torchtext.vocab, so this module provides drop-in replacements with the same API.
++"""
++
++from collections import OrderedDict
++from typing import Dict, List, Optional
++
++import torch
++
++
++class Vocab(torch.nn.Module):
++    """
++    Pure-Python Vocab compatible with torchtext.vocab.Vocab API.
++
++    Supports: __getitem__, __contains__, __len__, insert_token,
++    set_default_index, get_stoi, get_itos, and the .vocab property
++    (returns self for GeneVocab compatibility).
++    """
++
++    def __init__(self, vocab_obj=None):
++        super().__init__()
++        if vocab_obj is None:
++            self._stoi: Dict[str, int] = {}
++            self._itos: List[str] = []
++        elif isinstance(vocab_obj, Vocab):
++            self._stoi = dict(vocab_obj._stoi)
++            self._itos = list(vocab_obj._itos)
++            self._default_index = vocab_obj._default_index
++            return
++        else:
++            self._stoi = {}
++            self._itos = []
++        self._default_index: int = -1
++
++    @property
++    def vocab(self):
++        """Return self so that GeneVocab's super().__init__(_vocab.vocab) works."""
++        return self
++
++    def forward(self, tokens: List[str]) -> List[int]:
++        """Map a list of tokens to their indices (makes Vocab callable)."""
++        return [self._stoi.get(t, self._default_index) for t in tokens]
++
++    def __getitem__(self, token: str) -> int:
++        return self._stoi.get(token, self._default_index)
++
++    def __contains__(self, token: str) -> bool:
++        return token in self._stoi
++
++    def __len__(self) -> int:
++        return len(self._itos)
++
++    def insert_token(self, token: str, index: int) -> None:
++        while len(self._itos) <= index:
++            self._itos.append(None)
++        self._itos[index] = token
++        self._stoi[token] = index
++
++    def set_default_index(self, index: int) -> None:
++        self._default_index = index
++
++    def get_stoi(self) -> Dict[str, int]:
++        return dict(self._stoi)
++
++    def get_itos(self) -> List[str]:
++        return list(self._itos)
++
++
++def vocab(ordered_dict: OrderedDict, min_freq: int = 1) -> Vocab:
++    """Factory function matching torchtext.vocab.vocab()."""
++    v = Vocab()
++    idx = 0
++    for token, freq in ordered_dict.items():
++        if freq >= min_freq:
++            v.insert_token(token, idx)
++            idx += 1
++    return v
++
++
++class _TorchVocabModule:
++    """Namespace object so `torch_vocab.vocab(...)` works like `torchtext.vocab.vocab(...)`."""
++    vocab = staticmethod(vocab)
++    Vocab = Vocab
++
++
++torch_vocab_module = _TorchVocabModule()

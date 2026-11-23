@@ -1,0 +1,55 @@
+# The main environment.
+# Linux x86-64 (glibc 2.28 or newer) with an NVIDIA GPU; torch is the CUDA 11.8 build; annoy needs a C++ compiler.
+# Create with `conda env create -f environment.yml`; then, in the new environment and from the repository folder:
+#   conda activate sctnt
+#   pip install --no-deps scgpt==0.2.2
+#   SITE=$(python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+#   patch -N -r - -p1 -d "$SITE" < envs/patches/scgpt-0.2.2.patch
+#   patch -N -r - -p1 -d "$SITE" < envs/patches/wot-1.0.8.post2.patch
+# scGPT declares torchtext, whose last release (0.18) fails to import with torch 2.5.1,
+# so scGPT goes in without its dependencies and its patch replaces torchtext.
+name: sctnt
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.13
+  - numpy=2.4.3
+  - libblas=3.11.0=*openblas
+  - libopenblas=0.3.32=pthreads*
+  - pandas=2.3.3
+  - scipy=1.17.1
+  - scikit-learn=1.8.0
+  - scanpy=1.12.1
+  - anndata=0.12.10
+  - h5py=3.16.0
+  - matplotlib-base=3.10.8
+  - numba=0.65.0
+  - pynndescent=0.5.13
+  - umap-learn=0.5.12
+  - tqdm=4.67.3
+  - natsort=8.4.0
+  - joblib=1.5.3
+  - ipykernel=7.2.0
+  - pip=26.0.1
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu118
+      - torch==2.5.1+cu118
+      - rotary-embedding-torch==0.8.9
+      - captum==0.9.0
+      - wandb==0.26.0
+      - adjustText==1.3.0
+      - decoupler==2.1.6
+      - scvelo==0.3.4
+      - wot==1.0.8.post2
+      - nbformat==5.10.4
+      - nbconvert==7.17.1
+      - nbclient==0.10.4
+      - geomloss==0.3.1
+      - torchdiffeq==0.2.5
+      - annoy==1.17.3
+      - pyarrow==23.0.1
+      - scikit-misc==0.5.2
+      - datasets==2.21.0
+      - leidenalg==0.11.0
+      - igraph==1.0.0

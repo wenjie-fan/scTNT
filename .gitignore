@@ -1,0 +1,13 @@
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Weights & Biases run folders
+wandb/
+
+# Caches written by the evaluation and baseline notebooks
+evaluation/cache/
+
+# Executed notebook copies of the seed sweeps
+evaluation/**/_seed_runs/

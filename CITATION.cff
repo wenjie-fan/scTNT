@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "scTNT: self-supervised forecasting of single-cell state sequences for clonal fate prediction"
+authors:
+  - family-names: Fan
+    given-names: Wenjie
+  - family-names: Orvieto
+    given-names: Antonio
+  - family-names: Claassen
+    given-names: Manfred
